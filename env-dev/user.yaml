@@ -1,48 +1,46 @@
-components:
-  user:
-    enabled: true
-    replicas: 1
-    image:
+enabled: true
+replicas: 1
+image:
+  name: user
+  tag: latest
+  pullPolicy: Always
+envFrom:
+  - configMapRef:
       name: user
-      tag: latest
-      pullPolicy: Always
-    envFrom:
-      - configMapRef:
-          name: user
-    ports:
-      - name: http
-        containerPort: 8001
-    initContainers:
-      - name: wait-for-mongodb
-        image: busybox:1.36
-        command: ["sh", "-c", "until nc -z mongodb 27017; do echo waiting for mongodb; sleep 2; done"]
-    readinessProbe:
-      httpGet:
-        path: /health
-        port: http
-      initialDelaySeconds: 10
-      periodSeconds: 10
-    livenessProbe:
-      httpGet:
-        path: /health
-        port: http
-      initialDelaySeconds: 20
-      periodSeconds: 20
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-      limits:
-        memory: 256Mi
-    service:
-      type: ClusterIP
-      ports:
-        - name: http
-          port: 8001
-          targetPort: http
-    configMaps:
-      - name: user
-        data:
-          PORT: "8001"
-          MONGO_URL: mongodb://mongodb:27017/users
-          JWT_SECRET: roboshop-secret-key
+ports:
+  - name: http
+    containerPort: 8001
+initContainers:
+  - name: wait-for-mongodb
+    image: busybox:1.36
+    command: ["sh", "-c", "until nc -z mongodb 27017; do echo waiting for mongodb; sleep 2; done"]
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 20
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http
+configMaps:
+  - name: user
+    data:
+      PORT: "8001"
+      MONGO_URL: mongodb://mongodb:27017/users
+      JWT_SECRET: roboshop-secret-key

@@ -1,6 +1,6 @@
-# Roboshop Helm. Pick an environment directory with ENV (env-dev, env-qa, ...).
+# Roboshop Helm. Each app is its own chart and its own release.
+#   make install-cart ENV=dev
 #   make install ENV=dev
-#   make template ENV=qa
 
 ENV ?= dev
 ENV_DIR := env-$(ENV)
@@ -11,6 +11,8 @@ NAMESPACE := $(shell awk '\
   in_ns && $$1 == "name:" { print $$2; exit } \
 ' $(ENV_DIR)/common.yaml)
 
+APPS := frontend catalogue user cart shipping payment ratings orders notification
+
 DB_VALUES := \
 	-f $(ENV_DIR)/common.yaml \
 	-f $(ENV_DIR)/mongodb.yaml \
@@ -18,40 +20,31 @@ DB_VALUES := \
 	-f $(ENV_DIR)/redis.yaml \
 	-f $(ENV_DIR)/rabbitmq.yaml
 
-APP_VALUES := \
-	-f $(ENV_DIR)/common.yaml \
-	-f $(ENV_DIR)/frontend.yaml \
-	-f $(ENV_DIR)/catalogue.yaml \
-	-f $(ENV_DIR)/user.yaml \
-	-f $(ENV_DIR)/cart.yaml \
-	-f $(ENV_DIR)/shipping.yaml \
-	-f $(ENV_DIR)/payment.yaml \
-	-f $(ENV_DIR)/ratings.yaml \
-	-f $(ENV_DIR)/orders.yaml \
-	-f $(ENV_DIR)/notification.yaml
-
 .DEFAULT_GOAL := help
-.PHONY: help lint template install install-db install-app uninstall
+.PHONY: help lint lint-db template template-db install install-db install-app uninstall uninstall-db \
+	$(addprefix lint-,$(APPS)) \
+	$(addprefix template-,$(APPS)) \
+	$(addprefix install-,$(APPS)) \
+	$(addprefix uninstall-,$(APPS))
 
 help:
 	@echo "ENV=$(ENV)  namespace=$(NAMESPACE)"
 	@echo ""
-	@echo "  make lint              helm lint both charts"
-	@echo "  make template          render both charts"
-	@echo "  make install-db        upgrade --install the db release"
-	@echo "  make install-app       upgrade --install the roboshop release"
-	@echo "  make install           install-db, then install-app"
-	@echo "  make uninstall         remove both releases"
+	@echo "  make install-cart      one app release (also catalogue, user, frontend, ...)"
+	@echo "  make install-db        mongodb, mysql, redis, rabbitmq"
+	@echo "  make install           install-db, then each app release"
+	@echo "  make template-cart     render one chart"
+	@echo "  make template          render db and every app"
+	@echo "  make lint              lint db and every app"
+	@echo "  make uninstall         remove every app release, then db"
 	@echo ""
-	@echo "Another environment: make install ENV=qa"
+	@echo "Another environment: make install-cart ENV=qa"
 
-lint:
+lint-db:
 	helm lint db $(DB_VALUES)
-	helm lint roboshop $(APP_VALUES)
 
-template:
-	helm template db ./db --namespace $(NAMESPACE) $(DB_VALUES)
-	helm template roboshop ./roboshop --namespace $(NAMESPACE) $(APP_VALUES)
+template-db:
+	@helm template db ./db --namespace $(NAMESPACE) $(DB_VALUES)
 
 install-db:
 	helm upgrade --install db ./db \
@@ -61,13 +54,31 @@ install-db:
 	kubectl label namespace $(NAMESPACE) app.kubernetes.io/part-of=roboshop --overwrite >/dev/null \
 		|| echo "db release installed; namespace label was not applied"
 
-install-app:
-	helm upgrade --install roboshop ./roboshop \
-		--namespace $(NAMESPACE) \
-		$(APP_VALUES)
-
-install: install-db install-app
-
-uninstall:
-	helm uninstall roboshop --namespace $(NAMESPACE)
+uninstall-db:
 	helm uninstall db --namespace $(NAMESPACE)
+
+define APP_RULES
+lint-$(1):
+	helm lint $(1) -f $(ENV_DIR)/common.yaml -f $(ENV_DIR)/$(1).yaml
+
+template-$(1):
+	@helm template $(1) ./$(1) --namespace $(NAMESPACE) -f $(ENV_DIR)/common.yaml -f $(ENV_DIR)/$(1).yaml
+
+install-$(1):
+	helm upgrade --install $(1) ./$(1) \
+		--namespace $(NAMESPACE) \
+		--create-namespace \
+		-f $(ENV_DIR)/common.yaml \
+		-f $(ENV_DIR)/$(1).yaml
+
+uninstall-$(1):
+	helm uninstall $(1) --namespace $(NAMESPACE)
+endef
+
+$(foreach app,$(APPS),$(eval $(call APP_RULES,$(app))))
+
+lint: lint-db $(addprefix lint-,$(APPS))
+template: template-db $(addprefix template-,$(APPS))
+install-app: $(addprefix install-,$(APPS))
+install: install-db install-app
+uninstall: $(addprefix uninstall-,$(APPS)) uninstall-db

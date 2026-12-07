@@ -1,50 +1,48 @@
-components:
-  ratings:
-    enabled: true
-    replicas: 1
-    image:
+enabled: true
+replicas: 1
+image:
+  name: ratings
+  tag: latest
+  pullPolicy: Always
+envFrom:
+  - configMapRef:
       name: ratings
-      tag: latest
-      pullPolicy: Always
-    envFrom:
-      - configMapRef:
-          name: ratings
-    ports:
-      - name: http
-        containerPort: 8006
-    initContainers:
-      - name: wait-for-mysql
-        image: busybox:1.36
-        command: ["sh", "-c", "until nc -z mysql 3306; do echo waiting for mysql; sleep 2; done"]
-    readinessProbe:
-      httpGet:
-        path: /health
-        port: http
-      initialDelaySeconds: 10
-      periodSeconds: 10
-    livenessProbe:
-      httpGet:
-        path: /health
-        port: http
-      initialDelaySeconds: 20
-      periodSeconds: 20
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-      limits:
-        memory: 256Mi
-    service:
-      type: ClusterIP
-      ports:
-        - name: http
-          port: 8006
-          targetPort: http
-    configMaps:
-      - name: ratings
-        data:
-          PORT: "8006"
-          MYSQL_HOST: mysql
-          MYSQL_USER: ratings
-          MYSQL_PASSWORD: RoboShop@1
-          MYSQL_DATABASE: ratings
+ports:
+  - name: http
+    containerPort: 8006
+initContainers:
+  - name: wait-for-mysql
+    image: busybox:1.36
+    command: ["sh", "-c", "until nc -z mysql 3306; do echo waiting for mysql; sleep 2; done"]
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 20
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8006
+      targetPort: http
+configMaps:
+  - name: ratings
+    data:
+      PORT: "8006"
+      MYSQL_HOST: mysql
+      MYSQL_USER: ratings
+      MYSQL_PASSWORD: RoboShop@1
+      MYSQL_DATABASE: ratings

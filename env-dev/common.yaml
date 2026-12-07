@@ -1,4 +1,4 @@
-# Shared by both charts. install.sh reads namespace.name and passes it to helm --namespace.
+# Shared by every chart. The Makefile reads namespace.name and passes it to helm --namespace.
 partOf: roboshop
 imageRegistry: 633788536644.dkr.ecr.us-east-1.amazonaws.com
 
