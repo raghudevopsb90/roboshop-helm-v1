@@ -1,3 +1,4 @@
+name: user
 enabled: true
 replicas: 1
 image:

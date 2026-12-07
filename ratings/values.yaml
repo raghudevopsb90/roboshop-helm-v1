@@ -1,3 +1,0 @@
-# Install with env values, for example:
-#   helm upgrade --install ratings ./ratings -n roboshop -f env-dev/common.yaml -f env-dev/ratings.yaml
-enabled: true

@@ -1,3 +1,0 @@
-# Install with env values, for example:
-#   helm upgrade --install shipping ./shipping -n roboshop -f env-dev/common.yaml -f env-dev/shipping.yaml
-enabled: true

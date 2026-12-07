@@ -1,3 +1,4 @@
+name: shipping
 enabled: true
 replicas: 1
 image:

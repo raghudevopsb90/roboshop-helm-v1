@@ -1,2 +1,0 @@
-{{ .Chart.Name }} release {{ .Release.Name }} is in namespace {{ .Release.Namespace }}.
-The Service name is {{ .Chart.Name }}.

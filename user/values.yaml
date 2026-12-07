@@ -1,3 +1,0 @@
-# Install with env values, for example:
-#   helm upgrade --install user ./user -n roboshop -f env-dev/common.yaml -f env-dev/user.yaml
-enabled: true

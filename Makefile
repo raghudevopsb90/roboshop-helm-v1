@@ -2,6 +2,8 @@
 #   make app appname=cart
 #   make app appname=cart ENV=qa
 #   make install ENV=dev
+#
+# Every app uses the roboshop chart. appname selects env-<ENV>/<appname>.yaml.
 
 ENV ?= dev
 ENV_DIR := env-$(ENV)
@@ -27,7 +29,7 @@ DB_VALUES := \
 help:
 	@echo "ENV=$(ENV)  namespace=$(NAMESPACE)"
 	@echo ""
-	@echo "  make app appname=cart  install that chart with $(ENV_DIR)/cart.yaml"
+	@echo "  make app appname=cart  install ./roboshop with $(ENV_DIR)/cart.yaml"
 	@echo "  make install-db        mongodb, mysql, redis, rabbitmq"
 	@echo "  make install           install-db, then every app"
 	@echo "  make template          render db and every app"
@@ -38,9 +40,8 @@ help:
 
 app:
 	@if [ -z "$(appname)" ]; then echo "usage: make app appname=cart"; exit 1; fi
-	@if [ ! -d "$(appname)" ]; then echo "missing chart directory: ./$(appname)"; exit 1; fi
 	@if [ ! -f "$(ENV_DIR)/$(appname).yaml" ]; then echo "missing values file: $(ENV_DIR)/$(appname).yaml"; exit 1; fi
-	helm upgrade --install $(appname) ./$(appname) \
+	helm upgrade --install $(appname) ./roboshop \
 		--namespace $(NAMESPACE) \
 		--create-namespace \
 		-f $(ENV_DIR)/common.yaml \
@@ -48,14 +49,15 @@ app:
 
 lint:
 	helm lint db $(DB_VALUES)
+	helm lint roboshop
 	@for app in $(APPS); do \
-	  helm lint $$app -f $(ENV_DIR)/common.yaml -f $(ENV_DIR)/$$app.yaml; \
+	  helm lint roboshop -f $(ENV_DIR)/common.yaml -f $(ENV_DIR)/$$app.yaml; \
 	done
 
 template:
 	@helm template db ./db --namespace $(NAMESPACE) $(DB_VALUES)
 	@for app in $(APPS); do \
-	  helm template $$app ./$$app --namespace $(NAMESPACE) -f $(ENV_DIR)/common.yaml -f $(ENV_DIR)/$$app.yaml; \
+	  helm template $$app ./roboshop --namespace $(NAMESPACE) -f $(ENV_DIR)/common.yaml -f $(ENV_DIR)/$$app.yaml; \
 	done
 
 install-db:
@@ -68,7 +70,7 @@ install-db:
 
 install-app:
 	@for app in $(APPS); do \
-	  helm upgrade --install $$app ./$$app \
+	  helm upgrade --install $$app ./roboshop \
 	    --namespace $(NAMESPACE) \
 	    --create-namespace \
 	    -f $(ENV_DIR)/common.yaml \
