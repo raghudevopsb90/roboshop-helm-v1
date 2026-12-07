@@ -35,14 +35,16 @@ To add an environment, copy the directory and change what differs (namespace, im
 
 ```bash
 cp -R env-dev env-qa
-make install-cart ENV=qa
+make app appname=cart ENV=qa
 ```
 
 ## Install one app
 
 ```bash
-make install-cart ENV=dev
+make app appname=cart
 ```
+
+That installs the `cart` chart with `env-dev/common.yaml` and `env-dev/cart.yaml`. `ENV` selects the directory (`ENV=qa` uses `env-qa/cart.yaml`).
 
 The same command by hand:
 
@@ -54,7 +56,7 @@ helm upgrade --install cart ./cart \
   -f env-dev/cart.yaml
 ```
 
-Use the chart directory that matches the app (`./catalogue`, `./user`, `./frontend`, and the rest). `make template-cart` and `make lint-cart` work the same way.
+Use the same target for the other apps: `make app appname=catalogue`, `make app appname=user`, `make app appname=frontend`, and the rest.
 
 ## Install everything
 

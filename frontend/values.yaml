@@ -1,0 +1,3 @@
+# Install with env values, for example:
+#   helm upgrade --install frontend ./frontend -n roboshop -f env-dev/common.yaml -f env-dev/frontend.yaml
+enabled: true

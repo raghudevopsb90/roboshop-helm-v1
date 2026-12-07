@@ -1,0 +1,3 @@
+# Install with env values, for example:
+#   helm upgrade --install notification ./notification -n roboshop -f env-dev/common.yaml -f env-dev/notification.yaml
+enabled: true

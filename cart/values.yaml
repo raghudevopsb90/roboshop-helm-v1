@@ -1,0 +1,3 @@
+# Install with env values, for example:
+#   helm upgrade --install cart ./cart -n roboshop -f env-dev/common.yaml -f env-dev/cart.yaml
+enabled: true
