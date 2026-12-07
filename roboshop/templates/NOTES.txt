@@ -1,0 +1,11 @@
+Roboshop release {{ .Release.Name }} is in namespace {{ .Release.Namespace }}.
+
+Components in this release:
+{{- range $name, $comp := .Values.components }}
+{{- if ne $comp.enabled false }}
+  - {{ $name }}
+{{- end }}
+{{- end }}
+
+Frontend is the LoadBalancer service named frontend.
+Application DNS names are the component names (cart, catalogue, user, and the rest) in this namespace.
