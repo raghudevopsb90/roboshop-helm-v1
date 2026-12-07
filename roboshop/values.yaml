@@ -1,0 +1,3 @@
+# One chart for every app. Pass that app's values file:
+#   helm upgrade --install cart ./roboshop -n roboshop -f env-dev/common.yaml -f env-dev/cart.yaml
+enabled: true
