@@ -1,4 +1,5 @@
 default:
+	rm -f *.tgz
 	helm package .
 	@for f in *.tgz; do \
 		if aws s3api head-object --bucket rdb90-helm --key "$$f" >/dev/null 2>&1; then \
