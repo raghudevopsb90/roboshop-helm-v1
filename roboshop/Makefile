@@ -8,4 +8,7 @@ default:
 		fi; \
 		aws s3 cp "$$f" s3://rdb90-helm/; \
 	done
+	cp roboshop*.tgz roboshop.tgz
+	aws s3 rm s3://rdb90-helm/roboshop.tgz
+	aws s3 cp roboshop.tgz s3://rdb90-helm/
 
